@@ -44,3 +44,18 @@ async def run_audit(request: AuditRequest):
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("src.main:app", host="0.0.0.0", port=8000, reload=True)
+
+    from fastapi import FastAPI
+from src.middleware.logging_middleware import setup_json_logging, TelemetryLoggingMiddleware
+
+# Initialize JSON logging configuration on startup
+setup_json_logging()
+
+app = FastAPI(title="RegTech Audit Agent API")
+
+# Register telemetry middleware
+app.add_middleware(TelemetryLoggingMiddleware)
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy", "service": "regtech-audit-api"}
